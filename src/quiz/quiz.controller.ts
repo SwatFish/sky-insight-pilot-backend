@@ -25,11 +25,6 @@ export class QuizController {
     return this.quizService.findOne(+id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateQuizDto: UpdateQuizDto) {
-    return this.quizService.update(+id, updateQuizDto);
-  }
-
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.quizService.remove(id);
@@ -51,8 +46,6 @@ export class QuizController {
     console.log('inside delete question..');
     this.quizService.deleteQuestion(quizId, questionId);
   }
-
-  // TODO: replace with axios.patch(`/quizzes/${quizId}/questions/${questionId}`, data)
 
 
 
