@@ -35,11 +35,6 @@ export class QuizService {
   findOne(id: number) {
     return `This action returns a #${id} quiz`;
   }
-
-  update(id: number, updateQuizDto: UpdateQuizDto) {
-    return `This action updates a #${id} quiz`;
-  }
-
   remove(id: string) {
     return this.prisma.quiz.delete({
       where: { id },
