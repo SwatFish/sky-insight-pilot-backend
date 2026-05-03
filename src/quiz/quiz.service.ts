@@ -1,9 +1,8 @@
-import {BadRequestException, Injectable} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateQuizDto } from './dto/create-quiz.dto';
-import { UpdateQuizDto } from './dto/update-quiz.dto';
-import {PrismaService} from "../prisma.service";
-import {CreateQuestionDto} from "./dto/create-question.dto";
-import {UpdateQuestionDto} from "./dto/update-question.dto";
+import { PrismaService } from '../prisma.service';
+import { CreateQuestionDto } from './dto/create-question.dto';
+import { UpdateQuestionDto } from './dto/update-question.dto';
 
 @Injectable()
 export class QuizService {
@@ -61,7 +60,7 @@ export class QuizService {
       },
     });
     const correct = question.options.find(
-        (o) => o.label === dto.correctOptionId
+      (o) => o.label === dto.correctOptionId,
     );
 
     return this.prisma.quizQuestion.update({
@@ -76,21 +75,39 @@ export class QuizService {
   }
 
   async deleteQuestion(quizId: string, questionId: string) {
-    console.log('deleting..', quizId, questionId);
-    const exists = await this.prisma.quizQuestion.findUnique({
-      where: { id: questionId }
+    const question = await this.prisma.quizQuestion.findFirst({
+      where: {
+        id: questionId,
+        quizId: quizId,
+      },
     });
-    console.log(exists);
+
+    if (!question) {
+      throw new NotFoundException('Question not found for this quiz');
+    }
+
     return this.prisma.quizQuestion.delete({
       where: {
-        id: questionId
-      }
-    })
+        id: questionId,
+      },
+    });
   }
 
   async put(quizId: string, questionId: string, dto: UpdateQuestionDto) {
     return this.prisma.$transaction(async (tx) => {
-      // 1. Update de vraag zelf
+      // 0. Check ownership
+      const question = await tx.quizQuestion.findFirst({
+        where: {
+          id: questionId,
+          quizId,
+        },
+      });
+
+      if (!question) {
+        throw new NotFoundException('Question not found for this quiz');
+      }
+
+      // 1. Update vraag
       await tx.quizQuestion.update({
         where: { id: questionId },
         data: {
@@ -99,7 +116,7 @@ export class QuizService {
         },
       });
 
-      // 2. Update bestaande opties (HIER komt jouw code)
+      // 2. Update opties
       for (const option of dto.options) {
         await tx.quizOption.update({
           where: { id: option.id },
@@ -110,7 +127,7 @@ export class QuizService {
         });
       }
 
-      // 3. Zet correctOptionId (blijft geldig want IDs veranderen niet)
+      // 3. Zet correcte optie
       await tx.quizQuestion.update({
         where: { id: questionId },
         data: {
@@ -118,7 +135,7 @@ export class QuizService {
         },
       });
 
-      // 4. Return met relations
+      // 4. Return
       return tx.quizQuestion.findUnique({
         where: { id: questionId },
         include: {

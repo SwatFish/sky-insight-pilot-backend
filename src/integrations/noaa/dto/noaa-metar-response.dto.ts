@@ -1,55 +1,46 @@
 export type NoaaMetarResponse = NoaaMetarReport[];
 
 export interface NoaaMetarReport {
-    icaoId: string;
-    receiptTime: string;
-    obsTime: number;
-    reportTime: string;
+  icaoId: string;
+  receiptTime: string;
+  obsTime: number;
+  reportTime: string;
 
-    temp: number;
-    dewp: number;
+  temp: number;
+  dewp: number;
 
-    wdir: number;
-    wspd: number;
+  wdir: number;
+  wspd: number;
+  wgst: number;
 
-    visib: string;
+  visib: string;
 
-    altim: number;
-    slp: number;
+  altim: number;
+  slp: number;
 
-    qcField: number;
-    presTend?: number;
+  qcField: number;
+  presTend?: number;
 
-    metarType: string;
-    rawOb: string;
+  metarType: string;
+  rawOb: string;
 
-    lat: number;
-    lon: number;
-    elev: number;
-    name: string;
+  lat: number;
+  lon: number;
+  elev: number;
+  name: string;
 
-    cover?: CloudCoverCode;
-    clouds?: NoaaCloudLayer[];
+  cover?: CloudCoverCode;
+  clouds?: NoaaCloudLayer[];
 
-    fltCat?: FlightCategory;
+  fltCat?: FlightCategory;
+  wxString?: string;
 }
 
 interface NoaaCloudLayer {
-    cover: CloudCoverCode;
-    base?: number;
+  cover: CloudCoverCode;
+  base?: number;
 }
 
-type CloudCoverCode =
-    | 'CLR'
-    | 'SKC'
-    | 'FEW'
-    | 'SCT'
-    | 'BKN'
-    | 'OVC'
-    | 'VV';
+type CloudCoverCode = 'CLR' | 'SKC' | 'FEW' | 'SCT' | 'BKN' | 'OVC' | 'VV';
 
-type FlightCategory =
-    | 'VFR'
-    | 'MVFR'
-    | 'IFR'
-    | 'LIFR';
+type FlightCategory = 'VFR' | 'MVFR' | 'IFR' | 'LIFR';

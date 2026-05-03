@@ -1,4 +1,4 @@
-import {Controller, Get, Param} from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { MetarService } from './metar.service';
 
 @Controller('metar')
@@ -7,6 +7,6 @@ export class MetarController {
 
   @Get(':icao')
   async getMetarByIcao(@Param('icao') icao: string) {
-       return await this.metarService.getMetarByIcao(icao);
-    }
+    return await this.metarService.getMetarByIcao(icao);
+  }
 }

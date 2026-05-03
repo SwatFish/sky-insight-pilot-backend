@@ -1,15 +1,10 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
-
-// =======================
-// QUIZ MODULE
-// =======================
 
 model Quiz {
   id          String         @id @default(uuid())
@@ -17,11 +12,9 @@ model Quiz {
   description String
   category    QuizCategory
   difficulty  QuizDifficulty
-
-  questions   QuizQuestion[]
-
   createdAt   DateTime       @default(now()) @map("created_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")
+  questions   QuizQuestion[]
 
   @@map("quizzes")
 }
@@ -29,54 +22,39 @@ model Quiz {
 model QuizQuestion {
   id              String       @id @default(uuid())
   quizId          String       @map("quiz_id")
-  quiz            Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
-
   text            String
   explanation     String
   order           Int          @default(0)
-
   correctOptionId String?      @map("correct_option_id")
-  correctOption   QuizOption?  @relation("CorrectOption", fields: [correctOptionId], references: [id])
-
-  options         QuizOption[]
-
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
+  options         QuizOption[]
+  correctOption   QuizOption?  @relation("CorrectOption", fields: [correctOptionId], references: [id])
+  quiz            Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
   @@map("quiz_questions")
 }
 
 model QuizOption {
-  id         String       @id @default(uuid())
-  questionId String       @map("question_id")
-  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-
-  label         String       // "A", "B", "C", "D"
+  id         String         @id @default(uuid())
+  questionId String         @map("question_id")
+  label      String
   text       String
-  order      Int          @default(0)
-
-  // reverse relation for correct answer
+  order      Int            @default(0)
+  createdAt  DateTime       @default(now()) @map("created_at")
+  question   QuizQuestion   @relation(fields: [questionId], references: [id], onDelete: Cascade)
   correctFor QuizQuestion[] @relation("CorrectOption")
-
-  createdAt  DateTime     @default(now()) @map("created_at")
 
   @@map("quiz_options")
 }
-
-// =======================
-// QUIZ ATTEMPTS
-// =======================
 
 model QuizAttempt {
   id             String              @id @default(uuid())
   quizId         String              @map("quiz_id")
   userId         String?             @map("user_id")
-
   score          Int
   totalQuestions Int                 @map("total_questions")
-
   completedAt    DateTime            @default(now()) @map("completed_at")
-
   answers        QuizAttemptAnswer[]
 
   @@map("quiz_attempts")
@@ -85,48 +63,35 @@ model QuizAttempt {
 model QuizAttemptAnswer {
   id               String      @id @default(uuid())
   attemptId        String      @map("attempt_id")
-  attempt          QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-
   questionId       String      @map("question_id")
   selectedOptionId String      @map("selected_option_id")
+  attempt          QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
 
   @@map("quiz_attempt_answers")
 }
 
-// =======================
-// LEARNING MODULE
-// =======================
-
 model LearningModule {
-  id          String   @id @default(uuid())
+  id          String       @id @default(uuid())
   title       String
   description String
   category    QuizCategory
-
+  createdAt   DateTime     @default(now()) @map("created_at")
   lessons     Lesson[]
-
-  createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("learning_modules")
 }
 
 model Lesson {
-  id          String           @id @default(uuid())
-  moduleId    String           @map("module_id")
-  module      LearningModule   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-
-  title       String
-  content     String           // markdown/html
-  order       Int              @default(0)
-
-  createdAt   DateTime         @default(now()) @map("created_at")
+  id        String         @id @default(uuid())
+  moduleId  String         @map("module_id")
+  title     String
+  content   String
+  order     Int            @default(0)
+  createdAt DateTime       @default(now()) @map("created_at")
+  module    LearningModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
   @@map("lessons")
 }
-
-// =======================
-// ENUMS
-// =======================
 
 enum QuizCategory {
   meteorology
